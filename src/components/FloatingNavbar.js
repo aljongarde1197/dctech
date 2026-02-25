@@ -56,7 +56,7 @@ export default function FloatingNavbar({ sectionRefs }) {
 
   return (
     <div className="fixed bottom-8 right-8 z-50 flex flex-col items-center">
-      
+
       {/* Toggle button with arrows */}
       <button
         onClick={() => setIsVisible(!isVisible)}
@@ -76,9 +76,14 @@ export default function FloatingNavbar({ sectionRefs }) {
         ></span>
       </button>
 
-      {isVisible && (
+      {/* Animated container for dots */}
+      <div
+        className={`relative w-16 flex flex-col items-center overflow-hidden transition-all duration-500 ease-in-out`}
+        style={{
+          maxHeight: isVisible ? `${sections.length * GAP + 80}px` : "0px",
+        }}
+      >
         <div className="relative flex flex-col items-center gap-14 px-4 py-8 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
-
           {/* Background vertical line */}
           <div className="absolute left-1/2 top-10 -translate-x-1/2 w-[3px] h-[calc(100%-80px)] bg-white/20 rounded-full" />
 
@@ -93,15 +98,12 @@ export default function FloatingNavbar({ sectionRefs }) {
 
           {sections.map((sec, idx) => {
             const isActive = active === idx;
-            const isHovered = hovered === idx;
 
             return (
               <div key={sec.id} className="relative flex flex-col items-center">
                 {/* DOT */}
                 <button
                   onClick={() => scrollToSection(idx)}
-                  onMouseEnter={() => setHovered(idx)}
-                  onMouseLeave={() => setHovered(null)}
                   className={`relative w-4 h-4 rounded-full border transition-all duration-300 ${
                     isActive
                       ? "bg-blue-500 border-blue-400 scale-125 shadow-lg shadow-blue-500/50"
@@ -112,22 +114,30 @@ export default function FloatingNavbar({ sectionRefs }) {
                     <span className="absolute inset-0 rounded-full border border-blue-400 animate-ping opacity-40" />
                   )}
                 </button>
-
-                {/* Tech Tooltip */}
-                <span
-                  className={`absolute -left-44 top-1/2 -translate-y-1/2 w-36 text-center px-4 py-2 rounded-lg font-mono text-xs tracking-widest uppercase bg-black/70 backdrop-blur-xl border border-blue-500/20 text-blue-300 shadow-[0_0_15px_rgba(59,130,246,0.4)] transition-all duration-300 ${
-                    isActive || isHovered
-                      ? "opacity-100 translate-x-0"
-                      : "opacity-0 translate-x-4 pointer-events-none"
-                  }`}
-                >
-                  {sec.label}
-                </span>
               </div>
             );
           })}
         </div>
-      )}
+      </div>
+
+      {/* Tech Tooltips outside container so they are never clipped */}
+      {sections.map((sec, idx) => {
+        const isActive = active === idx;
+        const isHovered = hovered === idx;
+
+        return (
+          <span
+            key={sec.id}
+            className={`absolute -left-38 bottom-[${8 + idx * GAP}px] w-36 text-center px-4 py-2 rounded-lg font-mono text-xs tracking-widest uppercase bg-black/70 backdrop-blur-xl border border-blue-500/20 text-blue-300 shadow-[0_0_15px_rgba(59,130,246,0.4)] transition-all duration-300 ${
+              isActive || isHovered
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 translate-x-4 pointer-events-none"
+            }`}
+          >
+            {sec.label}
+          </span>
+        );
+      })}
     </div>
   );
 }

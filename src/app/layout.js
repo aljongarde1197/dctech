@@ -31,7 +31,6 @@ export default function RootLayout({ children }) {
         {/* Fixed Hero Background */}
         <div
           className="fixed inset-0 bg-cover bg-center -z-10"
-          style={{ backgroundImage: "url('/hero-bg.jpg')" }}
         ></div>
 
         {/* Optional overlay */}
